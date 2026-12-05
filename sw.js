@@ -1,5 +1,5 @@
 // Offline support: cache the app shell, serve it when offline, refresh it in the background.
-const CACHE = 'grocery-budget-v1';
+const CACHE = 'grocery-budget-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 

@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Grocery Budget">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>UAE Grocery Budget</title>
+<title>Cost-Effective Grocery Budget</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -105,6 +105,58 @@ td.hi input{color:var(--mute)}
 @media(max-width:860px){.top,.cols{grid-template-columns:minmax(0,1fr)}.cbgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.cbgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.bar{grid-template-columns:6.5em minmax(0,1fr) 5.6em;gap:8px}table{font-size:13px}th,td{padding:6px 4px}td.p input{width:4.2em;font-size:13px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:0}}
+
+/* ---- visual refresh: richer surfaces, motion ---- */
+.hero{position:relative;overflow:hidden;color:#f6efe8;background:radial-gradient(900px 480px at 88% -10%,rgba(255,106,61,.45),transparent 62%),radial-gradient(700px 400px at -10% 110%,rgba(200,55,30,.35),transparent 60%),linear-gradient(155deg,#191513 0%,#2a1712 55%,#3b1a10 100%);margin-top:calc(-1*env(safe-area-inset-top,0px));padding:calc(env(safe-area-inset-top,0px) + clamp(28px,5vw,56px)) max(5vw,16px,env(safe-area-inset-right,0px)) calc(clamp(24px,4vw,40px) + 56px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.hero::after{content:"";position:absolute;inset:auto -10% -1px -10%;height:48px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.hero-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:center;position:relative;z-index:1}
+.kicker{margin:0 0 10px;font-size:14px;color:#f3b49f;font-weight:600}
+.hero h1{font-size:clamp(36px,5.6vw,60px);color:#fff;margin:0 0 10px}
+.hero-sub{font-size:clamp(17px,1.6vw,19px);color:#e7d9cf;margin:0 0 22px;max-width:46ch}
+.hero-save{display:grid;gap:4px;justify-items:start;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);max-width:560px}
+.hero-save span{font-size:15px;color:#e7d9cf}.hero-save strong{font-size:clamp(40px,6vw,64px);line-height:1;font-weight:800;letter-spacing:-.03em;color:#ffb08f;white-space:nowrap}.hero-save em{font-style:normal;font-size:.45em;color:#f3b49f;vertical-align:.5em}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 12px}
+.hero-cta button{border-radius:999px;padding:12px 22px;font-size:16px;background:linear-gradient(135deg,#ff7a4d,#c8371e);border:0;color:#fff;box-shadow:0 10px 24px -10px rgba(255,106,61,.8)}
+.hero-cta button.light{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);box-shadow:none}
+.hero-fine{font-size:12.5px;color:#bfaea3;margin:0;max-width:60ch}
+.hero-art svg{width:100%;height:auto;max-height:340px;display:block}
+.hero-chips{list-style:none;margin:22px auto 0;padding:0;max-width:1240px;display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.hero-chips li{font-size:14px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#e7d9cf}.hero-chips b{color:#fff}
+.float{animation:bob 4.5s ease-in-out infinite}.f2{animation-delay:-1.2s}.f3{animation-delay:-2.4s}.f4{animation-delay:-3.3s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.coin{animation:rise 5s ease-in-out infinite}.c2{animation-delay:-1.7s}.c3{animation-delay:-3.1s}
+@keyframes rise{0%{transform:translateY(12px);opacity:0}25%{opacity:1}80%{opacity:1}100%{transform:translateY(-46px);opacity:0}}
+.panel{border-radius:18px;border-color:color-mix(in srgb,var(--rule) 70%,transparent);box-shadow:0 1px 0 rgba(0,0,0,.02),0 18px 40px -28px rgba(70,35,20,.45)}
+button{border-radius:999px;transition:transform .15s,box-shadow .2s,opacity .2s}button:hover{opacity:1;transform:translateY(-1px)}button:active{transform:translateY(0) scale(.98)}
+input,select,textarea{border-radius:10px}
+.chip{transition:background .2s,border-color .2s}.chip:has(input:checked){border-color:var(--brick);background:var(--soft)}
+.bar .t,.mini .t,.meter,.cat .meter{border-radius:999px;overflow:hidden}
+.bar .t>i,.mini .t>i,.meter>i{border-radius:999px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bar .t>i{background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 70%,transparent),var(--ink));opacity:1}
+.bar.best .t>i,.mini.best .t>i{background:linear-gradient(90deg,#ff8a5c,var(--brick))}
+.meter>i{background:linear-gradient(90deg,#3c8f66,var(--good))}.meter.over>i{background:linear-gradient(90deg,#ff8a5c,var(--brick))}
+.figs b{font-size:24px}#fSave{color:var(--good)}
+.tabs button{border-radius:999px}
+.anim .bar .t>i,.anim .mini .t>i,.anim .meter>i,.anim .mt i{animation:grow 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+.st-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:14px}.st-head h2{margin:0}
+.stories{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:16px}
+.story{position:relative;border-radius:18px;padding:22px 20px 18px;background:var(--panel);border:1px solid color-mix(in srgb,var(--rule) 70%,transparent);box-shadow:0 18px 40px -30px rgba(70,35,20,.5);transition:transform .25s,box-shadow .25s}
+.story:hover{transform:translateY(-4px);box-shadow:0 24px 46px -28px rgba(70,35,20,.55)}
+.story .q{font-size:44px;line-height:.6;color:var(--brick);font-weight:800;display:block;height:18px}
+.story p{margin:6px 0 14px;font-size:16px}
+.story .who{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.story .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#ff8a5c,#c8371e);flex:none}
+.story .amt{position:absolute;top:16px;right:16px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good);white-space:nowrap}
+.story.invite{display:block;text-decoration:none;color:var(--ink);background:transparent;border:2px dashed color-mix(in srgb,var(--brick) 45%,transparent);box-shadow:none}.story.invite .q{font-size:38px}
+.story.live{background:linear-gradient(155deg,#1f6b45,#134a2f);color:#eafff3;border:0}.story.live .who{color:#bfe9d1}
+.story.live .big{font-size:clamp(34px,4vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1;margin:6px 0 8px;display:block}
+.story .del{position:absolute;bottom:12px;right:12px;min-height:28px;padding:2px 10px;font-size:12px;background:transparent;color:var(--mute);border-color:var(--rule)}
+.storyform{display:grid;gap:12px}.storyform h3{margin:0;font-size:18px}.storyform label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.sf-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.storyform textarea{font:inherit;font-size:16px;padding:10px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);resize:vertical}
+@media(max-width:820px){.hero-in{grid-template-columns:minmax(0,1fr)}.hero-art{order:-1;max-width:300px;margin:0 auto -8px}.hero-art svg{max-height:230px}}
+@media(prefers-reduced-motion:reduce){.float,.coin,.anim .bar .t>i,.anim .mini .t>i,.anim .meter>i{animation:none}.rv{opacity:1;transform:none;transition:none}*{transition:none!important}}
 </style>
 <style>
 :root{color-scheme:light dark}
@@ -118,9 +170,50 @@ body.has-install{padding-bottom:96px}
 <body>
 
 
+<header class="hero">
+  <div class="hero-in">
+    <div class="hero-copy">
+      <p class="kicker">UAE · 15 stores · 156 products</p>
+      <h1>Cost-effective grocery budget</h1>
+      <p class="hero-sub">Plan the month, compare UAE supermarkets item by item, and keep more of every dirham.</p>
+      <div class="hero-save">
+        <span>A family of four could save up to</span>
+        <strong><em>AED</em> <b id="heroGap">0</b></strong>
+        <span>a month just by choosing where to shop.<sup>*</sup></span>
+      </div>
+      <div class="hero-cta">
+        <button id="heroStart" type="button">Build my list</button>
+        <button id="heroFamily" type="button" class="light">Load a family-of-four month</button>
+      </div>
+      <p class="hero-fine">* Estimate from this app's prices for a typical family-of-four month, cheapest vs priciest full-range store. Prices are estimates unless they come from the Ministry of Economy platform.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 360 320" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <radialGradient id="hg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff7a4d" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a4d" stop-opacity="0"/></radialGradient>
+          <linearGradient id="cartg" x1="0" x2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#c8371e"/></linearGradient>
+        </defs>
+        <circle cx="185" cy="150" r="150" fill="url(#hg)"/>
+        <g class="float f1"><rect x="128" y="62" width="34" height="58" rx="5" fill="#f6efe8"/><path d="M128 74h34" stroke="#c8371e" stroke-width="6"/><rect x="136" y="52" width="18" height="12" rx="3" fill="#f6efe8"/></g>
+        <g class="float f2"><ellipse cx="200" cy="96" rx="17" ry="22" fill="#fff6e6"/><ellipse cx="194" cy="89" rx="5" ry="7" fill="#fff" opacity=".8"/></g>
+        <g class="float f3"><path d="M228 118c0-26 18-44 44-48-2 28-18 46-44 48z" fill="#5fd39a"/><path d="M230 116c10-14 22-26 38-40" stroke="#1f6b45" stroke-width="3" fill="none"/></g>
+        <g class="float f4"><rect x="160" y="100" width="54" height="34" rx="14" fill="#e0a95f"/><path d="M172 108v18M187 108v18M202 108v18" stroke="#b8803a" stroke-width="3" stroke-linecap="round"/></g>
+        <g fill="none" stroke="url(#cartg)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M52 92h28l22 104h138l22-78H96"/>
+        </g>
+        <path d="M110 140h146" stroke="#ff8a5c" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+        <circle cx="122" cy="236" r="15" fill="#f6efe8"/><circle cx="122" cy="236" r="6" fill="#c8371e"/>
+        <circle cx="228" cy="236" r="15" fill="#f6efe8"/><circle cx="228" cy="236" r="6" fill="#c8371e"/>
+        <g class="coin c1"><circle cx="300" cy="200" r="16" fill="#f3c34f"/><text x="300" y="205" text-anchor="middle" font-size="13" font-weight="800" fill="#7a5410">AED</text></g>
+        <g class="coin c2"><circle cx="320" cy="250" r="12" fill="#f3c34f"/></g>
+        <g class="coin c3"><circle cx="40" cy="210" r="11" fill="#f3c34f"/></g>
+      </svg>
+    </div>
+  </div>
+  <ul class="hero-chips"><li><b>15</b> stores compared</li><li><b>156</b> products</li><li><b>13</b> categories</li><li><b>Offline</b> ready</li></ul>
+</header>
+
 <div class="band"><div class="wrap">
-  <h1>UAE grocery budget</h1>
-  <p class="lede">Plan the month's shopping, see which UAE supermarket is cheapest for your list, and track each category against its budget.</p>
   <div class="stores"><span class="lbl">Stores I shop at</span><div id="stores" class="row" style="gap:6px"></div></div>
   <div class="stores"><span class="lbl">Compare</span><div class="seg" role="group" aria-label="Brand basis"><button id="olB" type="button">Same brands everywhere</button><button id="olO" type="button">Cheapest own-label / value brand</button></div><span class="lbl" id="olNote"></span></div>
 
@@ -165,6 +258,20 @@ body.has-install{padding-bottom:96px}
     <h2>Category budgets</h2>
     <div id="cats"></div>
   </div>
+</div></div>
+
+<div class="band" style="padding-top:0" id="storiesBand"><div class="wrap">
+  <div class="st-head"><h2>Savings stories</h2><p class="lbl">Real stories from real budgets. Share yours below.</p></div>
+  <div class="stories" id="stories"></div>
+  <form class="panel storyform" id="storyForm" autocomplete="off">
+    <h3>Share your saving</h3>
+    <div class="sf-row">
+      <label>Name or initials <input id="sfName" maxlength="40" placeholder="Optional"></label>
+      <label>Saved per month (AED) <input id="sfAmt" type="number" min="0" step="10" placeholder="e.g. 250"></label>
+    </div>
+    <label>Your story <textarea id="sfText" maxlength="280" rows="3" required placeholder="What changed when you started planning your groceries?"></textarea></label>
+    <div class="row" style="justify-content:space-between"><span class="lbl">Saved on this device only.</span><button type="submit">Add my story</button></div>
+  </form>
 </div></div>
 
 <div class="band" style="padding-top:0"><div class="wrap panel">
@@ -334,6 +441,7 @@ function render(){
   // cheapest store by category: one of each catalogue item in the category
   $("catbest").innerHTML=CATS.map((c,ci)=>{const idx=ITEMS.map((it,i)=>i).filter(i=>ITEMS[i][2]===ci);const full=A.filter(j=>idx.every(i=>has(i,j))),part=A.filter(j=>!full.includes(j));const t=full.map(j=>({j,v:idx.reduce((a,i)=>a+price(i,j),0)})).sort((a,b)=>a.v-b.v);const lo=t[0],hi=t[t.length-1];if(!lo)return"";
     return`<div class="cb"><h3>${esc(c)}</h3><p class="w"><b>${esc(STORES[lo.j])}</b> ${aed0(lo.v)} <span class="lbl">· ${idx.length} items · saves ${aed0(hi.v-lo.v)} vs ${esc(STORES[hi.j])}</span></p>${t.map((x,k)=>`<div class="mini${k?"":" best"}"><span>${esc(STORES[x.j])}</span><span class="t"><i style="width:${(x.v/hi.v*100).toFixed(1)}%"></i></span><span class="v">${k?"+"+((x.v/lo.v-1)*100).toFixed(0)+"%":aed0(x.v).slice(4)}</span></div>`).join("")}${part.length?`<p class="note" style="margin-top:6px">Not stocked: ${part.map(j=>esc(STORES[j])).join(", ")}</p>`:""}</div>`}).join("");
+  extras(spent,max);
 }
 
 $("budget").addEventListener("change",e=>{push();S.budget=Math.max(0,+e.target.value||0);render()});
@@ -353,7 +461,30 @@ $("olO").addEventListener("click",()=>{if(!S.ol){push();S.ol=true;render()}});
 $("undo").addEventListener("click",()=>{if(history.length){S=JSON.parse(history.pop());$("undo").disabled=!history.length;render()}});
 $("family").addEventListener("click",()=>{push();S.list=FAMILY.list.map(x=>x.slice());S.budget=FAMILY.budget;S.cat=FAMILY.cat.slice();$("mode").value="cheapest";render();$("list").scrollIntoView({behavior:"smooth",block:"start"})});
 let armed=false;$("reset").addEventListener("click",e=>{if(!armed){armed=true;e.target.textContent="Tap again to reset";setTimeout(()=>{armed=false;e.target.textContent="Reset to sample"},3000);return}push();S=JSON.parse(JSON.stringify(SAMPLE));S.on=STORES.map(()=>true);armed=false;e.target.textContent="Reset to sample";render()});
+// ---- hero, count-up, stories, scroll reveal ----
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const counted=new WeakMap();
+function countTo(el,to,fmt){if(!el)return;const from=counted.get(el)??0;counted.set(el,to);if(reduce||from===to){el.textContent=fmt(to);return}
+  const t0=performance.now(),d=900;const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function familyGap(){const A=act().filter(j=>FAMILY.list.every(([i])=>has(i,j)));if(A.length<2)return 0;const t=A.map(j=>FAMILY.list.reduce((a,[i,q])=>a+price(i,j)*q,0));return Math.max(...t)-Math.min(...t)}
+const OWNER={name:"Maker of this app",role:"Project resource · single-income months",text:"For many months of the year our household runs on a single income, so a grocery budget isn't a nice idea for us. It's our safety net. Planning by real quantities and checking staples first turned a guess into a plan."};
+function extras(spent,max){
+  countTo($("heroGap"),familyGap(),v=>Math.round(v).toLocaleString("en-AE"));
+  if(!S.stories)S.stories=[];
+  const sv=Math.max(0,max-spent);
+  const card=(st,i)=>`<article class="story rv in">${st.amt>0?`<span class="amt">Saves AED ${esc(Math.round(st.amt).toLocaleString("en-AE"))}/mo</span>`:""}<span class="q">“</span><p>${esc(st.text)}</p><div class="who"><span class="av">${esc((st.name||"A").trim().charAt(0).toUpperCase()||"A")}</span><span>${esc(st.name||"Anonymous")}${st.role?`<br>${esc(st.role)}`:""}</span></div>${i!=null?`<button type="button" class="del" data-sdel="${i}">Remove</button>`:""}</article>`;
+  $("stories").innerHTML=`<article class="story live rv in"><span class="who">Your plan this month</span><span class="big">AED ${S.list.length?Math.round(sv).toLocaleString("en-AE"):"0"}</span><p style="margin:0">${S.list.length?"saved compared with buying your whole list at the priciest store.":"Add items to your list to see your saving."}</p></article>`+card(OWNER)+S.stories.map((st,i)=>card(st,i)).join("")+`<a class="story invite rv in" href="#storyForm"><span class="q">+</span><p><b>Your story could be here.</b><br>Tell us what changed when you started planning your groceries, and how much you save.</p><span class="who">Share it below</span></a>`;
+}
+$("heroStart").addEventListener("click",()=>$("addSel").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"}));
+$("heroFamily").addEventListener("click",()=>$("family").click());
+$("storyForm").addEventListener("submit",e=>{e.preventDefault();const text=$("sfText").value.trim();if(!text)return;push();if(!S.stories)S.stories=[];
+  S.stories.unshift({name:$("sfName").value.trim().slice(0,40),amt:Math.max(0,+$("sfAmt").value||0),text:text.slice(0,280),role:"Shared on this device"});
+  $("sfText").value="";$("sfAmt").value="";$("sfName").value="";render()});
+document.addEventListener("click",e=>{const d=e.target.dataset;if(d&&d.sdel!=null){push();S.stories.splice(+d.sdel,1);render()}});
+document.documentElement.classList.add("anim");setTimeout(()=>document.documentElement.classList.remove("anim"),1600);
 render();
+if(!reduce&&"IntersectionObserver" in window){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}}),{rootMargin:"0px 0px -8% 0px"});
+  document.querySelectorAll(".band>.wrap").forEach((el,i)=>{if(i===0)return;const r=el.getBoundingClientRect();if(r.top<innerHeight){return}el.classList.add("rv");io.observe(el)})}
 }
 </script>
 
