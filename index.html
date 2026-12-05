@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Plan your monthly UAE grocery budget and compare prices across supermarkets.">
+<meta name="theme-color" content="#e7e4df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grocery Budget">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>UAE Grocery Budget</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a household money tool
+   IDEA a planning-office ledger: ruled tables, one brick accent marking the cheapest
+   PICTURE basket total at each of the six stores as large ruled bars, cheapest flagged
+   COLOUR stone ground, black ink, brick accent, white panels; night #171513
+   TYPE Schibsted Grotesk throughout, 800 for figures
+   LAYOUT laptop: budget column left, store bars right; then list, price table, category budgets. phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#111,#f1ede7);--mute:light-dark(#5d5850,#a9a197);--rule:light-dark(#cfc9c0,#3a3530);--brick:light-dark(#c8371e,#ff6a4d);--good:light-dark(#1f6b45,#5fd39a);--soft:light-dark(#f3e1dc,#3a221c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
+h2{font-size:22px;letter-spacing:-.01em;margin:0 0 12px;font-weight:700}
+.lede{color:var(--mute);margin:0;max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;margin-top:20px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:18px}
+.big{font-size:clamp(36px,5vw,56px);font-weight:800;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.lbl{font-size:14px;color:var(--mute)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--rule);border-radius:3px;background:var(--panel);color:var(--ink)}
+input[type=number]{width:7.5em}
+button{font:inherit;font-size:15px;font-weight:600;padding:9px 14px;min-height:44px;border-radius:3px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:hover{opacity:.85}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+.meter{height:14px;background:var(--bg);border:1px solid var(--rule);margin:14px 0 8px;position:relative}
+.meter>i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.meter.over>i{background:var(--brick)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;border-top:1px solid var(--rule);padding-top:12px}
+.figs b{display:block;font-size:22px;white-space:nowrap}
+.bars{display:grid;gap:10px;margin-top:6px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center}
+.bar .n{font-weight:600}
+.bar .t{height:30px;background:var(--bg);position:relative}
+.bar .t>i{position:absolute;inset:0 auto 0 0;background:var(--ink);opacity:.82}
+.bar.best .t>i{background:var(--brick);opacity:1}
+.bar .v{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.verdict{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule);font-size:17px}
+.verdict b{color:var(--brick)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap}
+td.p,th.p{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.p input{width:5.2em;padding:4px 6px;text-align:right;font-size:15px;border-color:transparent;background:transparent}
+td.p input:hover{border-color:var(--rule)}
+td.low{background:var(--soft)}td.low input{color:var(--brick);font-weight:700}
+td.hi input{color:var(--mute)}
+.unit{color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{min-height:36px;padding:6px 12px;font-size:14px;background:transparent;color:var(--ink);border-color:var(--rule)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+.cat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-bottom:12px}
+.cat .meter{grid-column:1/-1;margin:2px 0 0;height:10px}
+.cat input{width:5.5em;padding:3px 6px;font-size:14px}
+.qty{width:4em!important;padding:4px 6px;font-size:15px}
+.x{min-height:32px;padding:2px 10px;background:transparent;color:var(--mute);border-color:var(--rule)}
+.empty{color:var(--mute);padding:18px 0}
+.stores{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6px 10px;border:1px solid var(--rule);border-radius:999px;background:var(--panel);cursor:pointer;min-height:36px}
+.chip input{margin:0;accent-color:var(--brick)}
+.cbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px 28px}
+.cb h3{font-size:17px;margin:0 0 2px}.cb .w{margin:0 0 8px;font-size:15px}.cb .w b{color:var(--brick)}
+.mini{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:13px;margin-bottom:3px}
+.mini .t{height:10px;background:var(--bg);position:relative}.mini .t>i{position:absolute;inset:0 auto 0 0;background:var(--ink);opacity:.8}
+.mini.best .t>i{background:var(--brick);opacity:1}.mini.best{font-weight:700}.mini .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:3px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;border-radius:0;min-height:38px;font-size:14px;background:transparent;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;border:1px solid var(--rule);color:var(--mute);margin-left:4px;vertical-align:1px;white-space:nowrap}
+.tag.ol{border-color:var(--brick);color:var(--brick)}
+#pb td:first-child,#ph th:first-child{position:sticky;left:0;background:var(--panel);z-index:1}
+.rk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rk>div{border:1px solid var(--rule);padding:12px;background:var(--bg)}
+.rk b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1}.rk span{display:block;margin:6px 0 4px;font-size:15px;line-height:1.3}.rk small{font-size:12.5px;color:var(--mute)}
+.note a{color:var(--brick)}
+.dub{display:grid}.dr{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.dr small{display:block;font-size:12px;color:var(--mute)}.dt{position:relative;height:16px;background:linear-gradient(90deg,transparent calc(11.1% - .5px),var(--rule) calc(11.1% - .5px),var(--rule) calc(11.1% + .5px),transparent calc(11.1% + .5px))}
+.dt b{position:absolute;top:6px;height:3px;background:var(--mute)}.dt s{position:absolute;top:1px;width:13px;height:13px;border-radius:50%;margin-left:-6.5px}
+.d1{background:var(--panel);border:2px solid var(--ink)}.d2{background:var(--ink)}.dv{white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums}.dv strong{color:var(--ink)}
+.dr.food{background:var(--soft);font-weight:700}.dr.food .d2,.dr.food .dt b{background:var(--brick)}.dr.food .dv strong{color:var(--brick)}.dr.all{font-weight:700;border-bottom:2px solid var(--ink)}
+@media(max-width:600px){.dr{grid-template-columns:minmax(0,1fr) auto}.dt{grid-column:1/-1;order:3}}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+@media(max-width:860px){.top,.cols{grid-template-columns:minmax(0,1fr)}.cbgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cbgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bar{grid-template-columns:6.5em minmax(0,1fr) 5.6em;gap:8px}table{font-size:13px}th,td{padding:6px 4px}td.p input{width:4.2em;font-size:13px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:0}}
+</style>
+<style>
+:root{color-scheme:light dark}
+#installBar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);font-size:15px;z-index:20}
+#installBar button{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:40px}
+#installBar .x{background:transparent;color:var(--bg);border-color:transparent}
+body.has-install{padding-bottom:96px}
+@media(max-width:600px){#list .x{min-height:30px;padding:2px 10px;font-size:13px;justify-self:start}}
+</style>
+</head>
+<body>
+
+
+<div class="band"><div class="wrap">
+  <h1>UAE grocery budget</h1>
+  <p class="lede">Plan the month's shopping, see which UAE supermarket is cheapest for your list, and track each category against its budget.</p>
+  <div class="stores"><span class="lbl">Stores I shop at</span><div id="stores" class="row" style="gap:6px"></div></div>
+  <div class="stores"><span class="lbl">Compare</span><div class="seg" role="group" aria-label="Brand basis"><button id="olB" type="button">Same brands everywhere</button><button id="olO" type="button">Cheapest own-label / value brand</button></div><span class="lbl" id="olNote"></span></div>
+
+  <div class="top">
+    <div class="panel">
+      <div class="lbl">Monthly grocery budget (AED)</div>
+      <div class="row" style="margin-top:6px"><input id="budget" type="number" min="0" step="50" aria-label="Monthly budget in AED"></div>
+      <div class="meter" id="meter"><i></i></div>
+      <div class="row" style="justify-content:space-between"><span class="lbl" id="spentTxt"></span><span class="lbl" id="pctTxt"></span></div>
+      <div class="figs">
+        <div><span class="lbl">Planned spend</span><b id="fSpent"></b></div>
+        <div><span class="lbl" id="fLeftL">Left this month</span><b id="fLeft"></b></div>
+        <div><span class="lbl">Saving vs priciest store</span><b id="fSave"></b></div>
+        <div><span class="lbl">Items on list</span><b id="fItems"></b></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 id="barHead">Your list, priced at each store</h2>
+      <div class="bars" id="bars"></div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap cols">
+  <div class="panel">
+    <h2>Shopping list</h2>
+    <div class="row" style="margin-bottom:12px">
+      <select id="addSel" aria-label="Product to add" style="flex:1 1 220px"></select>
+      <button id="addBtn">Add to list</button>
+    </div>
+    <div class="row" style="margin-bottom:10px">
+      <label class="lbl" for="mode">Buy each item at</label>
+      <select id="mode"></select>
+      <label class="chip"><input type="checkbox" id="bm"> Buy meat at my local butcher</label>
+    </div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Qty</th><th>Store</th><th class="p">Cost</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+    <p class="note" style="margin:10px 0 0">"Family of four, one month" loads a typical month: 88 products, for example 12 × 2 L milk, 90 eggs, 10 kg rice, 10 kg atta, 9 kg chicken and meat, and weekly fruit and veg. It replaces your current list; Undo brings it back.</p>
+    <div class="row" style="margin-top:12px"><button class="ghost" id="undo" disabled>Undo</button><button class="ghost" id="family">Family of four, one month</button><button class="ghost" id="reset">Reset to sample</button></div>
+  </div>
+  <div class="panel">
+    <h2>Category budgets</h2>
+    <div id="cats"></div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap panel">
+  <h2>What published research says</h2>
+  <p class="lbl" style="margin:-6px 0 16px">Sourced figures, separate from this app's estimated prices.</p>
+  <div class="rk">
+    <div><b>+10.7%</b><span>Abu Dhabi food and beverage prices vs their 2024 average (Sep 2026)</span><small>Statistics Centre – Abu Dhabi, CPI Sep 2026 (index 110.68, 2024 = 100)</small></div>
+    <div><b>+2.99%</b><span>Abu Dhabi food prices in September alone</span><small>Statistics Centre – Abu Dhabi, monthly change</small></div>
+    <div><b>+3.4%</b><span>UAE FMCG spending, year on year</span><small>Worldpanel by Numerator, Brand Footprint 2026</small></div>
+    <div><b>~10%</b><span>of UAE FMCG volume bought at discounters</span><small>Worldpanel by Numerator, 2025 data</small></div>
+    <div><b>7.3%</b><span>Dubai food and beverage inflation, year on year, Q2 2026 (up from 2.7% in Q1)</span><small>Central Bank of the UAE, Quarterly Economic Review Sep 2026, citing Data Dubai</small></div>
+    <div><b>2.4%</b><span>UAE inflation forecast for 2026, up from 1.3% in 2025</span><small>Central Bank of the UAE forecast; 2025 actual from FCSC</small></div>
+  </div>
+  <h3 style="font-size:17px;margin:22px 0 4px">Dubai food inflation jumped to 7.3% in Q2 2026, up from 2.7%</h3>
+  <p class="lbl" style="margin:0 0 8px">Year-on-year inflation by spending group. Hollow dot: Q1 2026, filled dot: Q2 2026. Axis runs from −2% to 16%.</p>
+  <div class="dub"><div class="dr all"><span>All items<small>100% of basket</small></span><span class="dt"><b style="left:29.4%;width:11.1%"></b><s class="d1" style="left:29.4%"></s><s class="d2" style="left:40.6%"></s></span><span class="dv">3.3% → <strong>5.3%</strong></span></div><div class="dr"><span>Transportation<small>11.7% of basket</small></span><span class="dt"><b style="left:12.2%;width:82.8%"></b><s class="d1" style="left:12.2%"></s><s class="d2" style="left:95.0%"></s></span><span class="dv">0.2% → <strong>15.1%</strong></span></div><div class="dr"><span>Housing, water, electricity & gas<small>37.6% of basket</small></span><span class="dt"><b style="left:51.7%;width:0.6%"></b><s class="d1" style="left:52.2%"></s><s class="d2" style="left:51.7%"></s></span><span class="dv">7.4% → <strong>7.3%</strong></span></div><div class="dr food"><span>Food and beverages<small>9.6% of basket</small></span><span class="dt"><b style="left:26.1%;width:25.6%"></b><s class="d1" style="left:26.1%"></s><s class="d2" style="left:51.7%"></s></span><span class="dv">2.7% → <strong>7.3%</strong></span></div><div class="dr"><span>Tobacco<small>0.4% of basket</small></span><span class="dt"><b style="left:33.3%;width:3.9%"></b><s class="d1" style="left:33.3%"></s><s class="d2" style="left:37.2%"></s></span><span class="dv">4.0% → <strong>4.7%</strong></span></div><div class="dr"><span>Recreation & culture<small>3.5% of basket</small></span><span class="dt"><b style="left:25.0%;width:10.0%"></b><s class="d1" style="left:25.0%"></s><s class="d2" style="left:35.0%"></s></span><span class="dv">2.5% → <strong>4.3%</strong></span></div><div class="dr"><span>Education<small>8% of basket</small></span><span class="dt"><b style="left:23.9%;width:1.7%"></b><s class="d1" style="left:25.6%"></s><s class="d2" style="left:23.9%"></s></span><span class="dv">2.6% → <strong>2.3%</strong></span></div><div class="dr"><span>Restaurants & hotels<small>5.7% of basket</small></span><span class="dt"><b style="left:12.8%;width:5.0%"></b><s class="d1" style="left:12.8%"></s><s class="d2" style="left:17.8%"></s></span><span class="dv">0.3% → <strong>1.2%</strong></span></div><div class="dr"><span>Insurance & financial services<small>1.6% of basket</small></span><span class="dt"><b style="left:15.6%;width:2.2%"></b><s class="d1" style="left:15.6%"></s><s class="d2" style="left:17.8%"></s></span><span class="dv">0.8% → <strong>1.2%</strong></span></div><div class="dr"><span>Furniture & household goods<small>4% of basket</small></span><span class="dt"><b style="left:15.0%;width:1.7%"></b><s class="d1" style="left:15.0%"></s><s class="d2" style="left:16.7%"></s></span><span class="dv">0.7% → <strong>1.0%</strong></span></div><div class="dr"><span>Medical care<small>1.1% of basket</small></span><span class="dt"><b style="left:16.7%;width:0.0%"></b><s class="d1" style="left:16.7%"></s><s class="d2" style="left:16.7%"></s></span><span class="dv">1.0% → <strong>1.0%</strong></span></div><div class="dr"><span>Information & communication<small>5.3% of basket</small></span><span class="dt"><b style="left:8.9%;width:2.2%"></b><s class="d1" style="left:8.9%"></s><s class="d2" style="left:11.1%"></s></span><span class="dv">-0.4% → <strong>0.0%</strong></span></div><div class="dr"><span>Miscellaneous goods & services<small>6% of basket</small></span><span class="dt"><b style="left:9.4%;width:2.2%"></b><s class="d1" style="left:11.7%"></s><s class="d2" style="left:9.4%"></s></span><span class="dv">0.1% → <strong>-0.3%</strong></span></div><div class="dr"><span>Textiles, clothing & footwear<small>5.6% of basket</small></span><span class="dt"><b style="left:8.3%;width:1.7%"></b><s class="d1" style="left:10.0%"></s><s class="d2" style="left:8.3%"></s></span><span class="dv">-0.2% → <strong>-0.5%</strong></span></div></div>
+  <p class="note">Source: Central Bank of the UAE, Quarterly Economic Review, September 2026, Table 2.4 (data from the Data Dubai Platform).</p>
+  <h3 style="font-size:17px;margin:20px 0 6px">Official prices: cheapest vs priciest store for 9 staples</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Staple</th><th>Cheapest</th><th>Priciest</th><th class="p">Gap</th></tr></thead><tbody><tr><td>Eggs <span class="unit">per egg</span></td><td>Choithrams <b style="color:var(--brick);white-space:nowrap">AED 0.23</b></td><td>Spinneys <b style="white-space:nowrap">AED 1.47</b></td><td class="p"><b>6.4×</b></td></tr><tr><td>White sliced bread <span class="unit">per kg</span></td><td>Carrefour <b style="color:var(--brick);white-space:nowrap">AED 1.93</b></td><td>Al Maya <b style="white-space:nowrap">AED 9.17</b></td><td class="p"><b>4.8×</b></td></tr><tr><td>Cooking oil <span class="unit">per litre</span></td><td>Emirates Coop <b style="color:var(--brick);white-space:nowrap">AED 5.10</b></td><td>Spinneys <b style="white-space:nowrap">AED 18.67</b></td><td class="p"><b>3.7×</b></td></tr><tr><td>Sugar <span class="unit">per kg</span></td><td>Nesto <b style="color:var(--brick);white-space:nowrap">AED 2.25</b></td><td>Ajman Coop <b style="white-space:nowrap">AED 6.95</b></td><td class="p"><b>3.1×</b></td></tr><tr><td>Chicken <span class="unit">per kg</span></td><td>Ajman Coop <b style="color:var(--brick);white-space:nowrap">AED 7.00</b></td><td>KM Trading <b style="white-space:nowrap">AED 21.33</b></td><td class="p"><b>3.0×</b></td></tr><tr><td>Dairy (milk, yoghurt) <span class="unit">per litre/kg</span></td><td>Amazon.ae <b style="color:var(--brick);white-space:nowrap">AED 2.50</b></td><td>Choithrams <b style="white-space:nowrap">AED 6.75</b></td><td class="p"><b>2.7×</b></td></tr><tr><td>Legumes (lentils, beans) <span class="unit">per kg</span></td><td>Emirates Coop <b style="color:var(--brick);white-space:nowrap">AED 3.83</b></td><td>Spinneys <b style="white-space:nowrap">AED 10.00</b></td><td class="p"><b>2.6×</b></td></tr><tr><td>Basmati rice <span class="unit">per kg</span></td><td>Al Maya <b style="color:var(--brick);white-space:nowrap">AED 4.00</b></td><td>Spinneys <b style="white-space:nowrap">AED 9.00</b></td><td class="p"><b>2.2×</b></td></tr><tr><td>Flour <span class="unit">per kg</span></td><td>6 stores tied <b style="color:var(--brick);white-space:nowrap">AED 6.00</b></td><td>Union Coop <b style="white-space:nowrap">AED 7.62</b></td><td class="p"><b>1.3×</b></td></tr></tbody></table></div>
+  <p class="note">UAE Ministry of Economy &amp; Tourism, Essential Goods Prices Platform, data last updated 13 November 2026 (read 30 November 2026). Lowest listed price per unit at the branch each retailer reports, any brand or pack size; 10 to 13 retailers per staple. Seven different stores had the lowest price across the nine staples. Check today's prices on the <a href="https://www.moet.gov.ae/en/essential-goods-prices-platform">ministry platform</a> (moet.gov.ae) and type them into the price table below to replace the estimates.</p>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap panel">
+  <h2 id="meatHead">Meat: supermarkets vs local butcher</h2>
+  <p class="lbl" style="margin:-6px 0 14px">Price per kg. The butcher column is a typical neighbourhood butcher, not a specific shop; tap it to enter your own butcher's price.</p>
+  <div class="scroll"><table><thead><tr><th>Cut</th><th>Cheapest supermarket</th><th class="p">Supermarket avg</th><th class="p">Local butcher</th><th class="p">Butcher vs avg</th></tr></thead><tbody id="meat"></tbody></table></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap panel">
+  <h2>Cheapest store by category</h2>
+  <p class="lbl" style="margin:-6px 0 16px">One of every product in each category, priced at each selected store. Percentages are how much more than the cheapest.</p>
+  <div class="cbgrid" id="catbest"></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap panel">
+  <h2>Price comparison</h2>
+  <div class="tabs" id="tabs"></div>
+  <div class="scroll"><table><thead id="ph"></thead><tbody id="pb"></tbody></table></div>
+  <p class="note">Prices are indicative estimates; premium chains (Spinneys, Waitrose / Grandiose, Choithrams) are assumed to price above mainstream stores in AED for typical pack sizes, not live store prices. Promotions change weekly, so tap any price to correct it from your receipt or the store app; your edits are kept in this browser. Lowest price per row is highlighted. Untick a store above to remove it from every comparison. Items tagged brand are priced as that named brand; the rest as a typical mainstream brand. Switch to Cheapest own-label / value brand above to see what you would pay choosing each store's cheaper alternative. A dash means the store does not usually carry that product; type a price to add it. Day to Day and Al Adil carry a narrower range, so they only appear in comparisons for products they stock.</p>
+</div></div>
+
+<script>
+{
+const STORES=["Nesto","Viva","Grand Emirates","Al Kabayel","Carrefour","Lulu","Choithrams","Spinneys","Waitrose / Grandiose","Union Coop","Al Fan Emirates","Day to Day","Al Adil","West Zone","Safari Hypermarket"];
+const CATS=["Surface cleaners","Detergents & laundry","Pulses, rice & staples","Packaged & ready-to-cook","Ready meals & bakery","Flours","Oils, butter & ghee","Containers & storage","Organic","Meat & poultry","Dairy, eggs & breakfast","Fruit & vegetables","Personal care"];
+// [name, unit, category index, base AED]
+const ITEMS=[
+["Dettol all-purpose cleaner","1 L",0,17.5],["Harpic toilet cleaner","750 ml",0,13],["Clorox bleach","1.89 L",0,12.5],["Mr Muscle glass cleaner","500 ml",0,11],
+["Ariel powder detergent","2.5 kg",1,39],["Persil liquid detergent","3 L",1,44],["Comfort fabric softener","2 L",1,19],["Fairy dish liquid","1 L",1,14],
+["Toor dal","1 kg",2,9.5],["Red lentils (masoor)","1 kg",2,7.5],["Chickpeas (kabuli)","1 kg",2,8.5],["Basmati rice","5 kg",2,42],["Sugar","2 kg",2,9],
+["Indomie noodles (5-pack)","5×75 g",3,5.5],["Americana frozen paratha","20 pcs",3,14],["Sadia chicken nuggets","1 kg",3,23],["Canned tomatoes","400 g",3,3.5],["Pasta","500 g",3,4.75],
+["Chicken Caesar salad","1 pc",4,16],["Margherita pizza (fresh)","1 pc",4,22],["Arabic bread (pack)","6 pcs",4,3],["Croissants","4 pcs",4,9],
+["Chakki atta","5 kg",5,21],["All-purpose flour (maida)","2 kg",5,8],["Besan (gram flour)","1 kg",5,9],
+["Sunflower oil","1.8 L",6,19],["Olive oil (extra virgin)","1 L",6,36],["Lurpak butter","200 g",6,13.5],["Pure ghee","1 L",6,38],["Margarine","500 g",6,8.5],
+["Food storage boxes (set)","10 pcs",7,24],["Cling film","30 m",7,8],["Ziplock bags","20 pcs",7,10],["Aluminium foil","25 sq ft",7,9],
+["Organic eggs","6 pcs",8,16],["Organic milk","1 L",8,12],["Organic quinoa","500 g",8,19],["Organic bananas","1 kg",8,14],
+["Flash multi-surface cleaner","1 L",0,10.5],["Dettol disinfectant wipes","80 pcs",0,15],["Pine floor cleaner","3 L",0,16],["Bathroom limescale spray","750 ml",0,14],
+["Tide powder detergent","3 kg",1,36],["Dettol laundry sanitiser","1.5 L",1,22],["Finish dishwasher tablets","40 pcs",1,52],["Vanish stain remover","1 kg",1,30],
+["Moong dal","1 kg",2,9],["Urad dal","1 kg",2,10],["Kidney beans (rajma)","1 kg",2,10],["Egyptian rice","5 kg",2,26],["Iodised salt","1 kg",2,2],["Black tea bags","100 pcs",2,16],
+["Frozen mixed vegetables","900 g",3,10],["Frozen samosas","24 pcs",3,15],["Canned tuna (3-pack)","3×170 g",3,15],["Biryani ready-to-cook kit","1 pack",3,12],["Baked beans","415 g",3,4],["Instant oats","500 g",3,10],
+["Chicken shawarma wrap","1 pc",4,12],["Sushi box","12 pcs",4,28],["Hummus","250 g",4,7],["Sliced white bread","600 g",4,6],["Muffins","4 pcs",4,12],
+["Semolina (sooji)","1 kg",5,6],["Corn flour","400 g",5,5],["Brown bread flour","2 kg",5,10],["Rice flour","1 kg",5,7],
+["Corn oil","1.8 L",6,22],["Coconut oil","500 ml",6,18],["Canola oil","1.5 L",6,17],["Anchor butter","400 g",6,22],
+["Freezer bags","50 pcs",7,11],["Glass storage jars","3 pcs",7,30],["Bin bags","30 pcs",7,9],["Kitchen roll","4 rolls",7,12],["Disposable plates","50 pcs",7,10],
+["Organic spinach","200 g",8,9],["Organic rolled oats","500 g",8,17],["Organic honey","500 g",8,38],["Organic chickpeas","500 g",8,12],["Organic apples","1 kg",8,18],
+["Fresh whole chicken (UAE)","1 kg",9,19,1.0],["Chicken breast, boneless","1 kg",9,32,0.97],["Chicken thighs, boneless","1 kg",9,29,0.95],["Frozen whole chicken (Brazil)","1 kg",9,13,null],
+["Local lamb, bone-in","1 kg",9,64,0.9],["Australian lamb, bone-in","1 kg",9,42,0.92],["Pakistani mutton, chilled","1 kg",9,39,0.88],["Indian goat, chilled","1 kg",9,36,0.88],["Lamb chops","1 kg",9,72,0.9],
+["Beef cubes, fresh","1 kg",9,45,0.9],["Beef mince","1 kg",9,40,0.92],["Camel meat","1 kg",9,50,0.86],["Beef steak (Australian)","1 kg",9,95,1.05],
+["White eggs","30 pcs",10,19],["Brown eggs","15 pcs",10,11],["Fresh full-fat milk","2 L",10,12.5],["Laban","1 L",10,5.5],["Plain yoghurt","1 kg",10,9],["Labneh","400 g",10,11],
+["Cheddar cheese slices","200 g",10,10],["Feta cheese","500 g",10,17],["Cheese triangles","16 pcs",10,12],["Cornflakes","500 g",10,16],["Muesli","750 g",10,22],["Wholegrain wheat biscuits (cereal)","24 pcs",10,17],
+["Strawberry jam","450 g",10,10],["Honey","500 g",10,22],["Peanut butter","340 g",10,13],["Chocolate hazelnut spread","350 g",10,18],["Instant coffee","200 g",10,32],["Brown bread","600 g",10,7],["Cake rusk","300 g",10,8],
+["Onions","1 kg",11,3.5],["Tomatoes","1 kg",11,5.5],["Potatoes","1 kg",11,4],["Garlic","250 g",11,4],["Ginger","250 g",11,3.5],["Green chillies","250 g",11,3],
+["Coriander (bunch)","1 pc",11,1.5],["Mint (bunch)","1 pc",11,1.5],["Cucumbers","1 kg",11,6],["Carrots","1 kg",11,5],["Capsicum, mixed","1 kg",11,12],["Cauliflower","1 pc",11,6],
+["Cabbage","1 kg",11,4],["Okra (bhindi)","1 kg",11,12],["Aubergine","1 kg",11,7],["Spinach (palak)","1 kg",11,8],["Lemons","1 kg",11,7],["Iceberg lettuce","1 pc",11,5],
+["Bananas","1 kg",11,6],["Apples","1 kg",11,9],["Oranges","1 kg",11,6],["Grapes","1 kg",11,12],["Dates","1 kg",11,20],
+["Hand wash","250 ml",12,9],["Hand wash refill","1 L",12,14],["Body wash","500 ml",12,18],["Bar soap (4-pack)","4×125 g",12,10],["Body lotion / moisturiser","400 ml",12,25],["Face moisturiser","50 ml",12,30],
+["Shampoo","400 ml",12,22],["Conditioner","400 ml",12,22],["Coconut hair oil","300 ml",12,12],["Toothpaste (2-pack)","2×100 ml",12,14],["Toothbrushes (3-pack)","3 pcs",12,12],["Deodorant","150 ml",12,15],
+["Sunscreen SPF 50","100 ml",12,45],["Disposable razors (4-pack)","4 pcs",12,25],["Sanitary pads","30 pcs",12,18],["Baby wipes","72 pcs",12,10],["Cotton pads","100 pcs",12,8],["Petroleum jelly","250 ml",12,12],
+["Lip balm","1 pc",12,8],["Facial tissues (5 boxes)","5×150",12,15]
+];
+// rough positioning: Viva and Al Kabayel tend to be value-led; Carrefour mid-high on list price
+// premium chains (Spinneys, Waitrose/Grandiose, Choithrams) assumed above mainstream; Union Coop near value stores
+const FACTOR=[0.97,0.91,0.98,0.94,1.04,0.99,1.08,1.15,1.21,0.97,0.96,1,1,0.95,0.94];
+// specialty and discount stores: which categories they carry (approximate) and category-level price multipliers
+// Day to Day: discount household and personal-care store, no fresh meat/ready meals/organic. Al Adil: Indian grocery specialist (staples, flours, oils, packaged)
+const STOCK={11:[0,1,2,3,5,6,7,12],12:[2,3,5,6]};
+const CM={11:{0:.82,1:.85,7:.8,12:.85,3:.92,2:.95,5:.95,6:.95},12:{2:.84,5:.85,6:.9,3:.96},13:{2:.92,5:.92,6:.95}};
+const rng=s=>()=>(s=s*16807%2147483647)/2147483647;const r1=rng(7),r2=rng(101),r3=rng(211);
+const RS=STORES.map((s,j)=>j<11?null:rng(300+j*53));
+const BASE=ITEMS.map(it=>STORES.map((s,j)=>{const n=j<6?r1():j<10?r2():j<11?r3():RS[j]();if(STOCK[j]&&!STOCK[j].includes(it[2]))return null;return Math.round(it[3]*FACTOR[j]*((CM[j]||{})[it[2]]||1)*(0.94+n*0.12)*4)/4}));
+const FAMILY={budget:2200,cat:[80,140,160,90,70,60,140,70,50,260,400,300,250],list:[[0,1],[1,1],[39,1],[40,1],[41,1],[4,1],[6,1],[7,2],[44,1],[8,2],[9,1],[10,1],[46,1],[11,2],[12,1],[50,1],[51,1],[13,1],[14,2],[16,4],[17,2],[54,1],[57,1],[52,1],[20,8],[61,4],[60,2],[22,2],[24,1],[63,1],[25,2],[26,1],[28,1],[70,1],[31,1],[33,1],[71,1],[73,2],[74,2],[81,4],[82,2],[87,2],[91,1],[94,3],[96,12],[97,4],[98,4],[99,1],[100,2],[103,2],[106,1],[107,1],[110,1],[111,2],[113,4],[114,4],[115,4],[116,2],[117,2],[118,2],[119,8],[120,4],[121,3],[122,2],[123,1],[124,2],[126,1],[127,1],[128,2],[129,1],[130,2],[131,4],[132,3],[133,3],[134,1],[135,1],[136,1],[137,1],[138,2],[139,1],[140,1],[142,2],[143,1],[145,1],[146,1],[147,2],[150,1],[155,1]]};
+const SAMPLE={budget:1500,cat:[60,180,250,200,180,60,200,60,120,300,220,180,150],bm:false,bp:{},list:[[4,1],[5,1],[6,1],[8,2],[9,1],[11,1],[14,2],[15,1],[17,2],[20,8],[22,1],[25,1],[27,2],[28,1],[32,1],[34,2],[35,4],[82,2],[87,1],[91,1],[94,1],[96,4],[103,1],[111,1],[113,3],[114,2],[115,2],[116,1],[117,1],[121,2],[131,2],[132,2],[136,1],[138,1],[142,1],[143,1]],price:{}};
+const KEY="uae-grocery-budget-v1";
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.list)S=JSON.parse(JSON.stringify(SAMPLE));
+if(!S.on)S.on=[];S.on=STORES.map((s,j)=>S.on[j]!==false);
+while(S.cat.length<CATS.length)S.cat.push(SAMPLE.cat[S.cat.length]);if(!S.bp)S.bp={};
+const BUT=ITEMS.map(it=>it[4]!=null?Math.round(it[3]*it[4]*4)/4:null);
+const bprice=i=>S.bp[i]!=null?S.bp[i]:BUT[i];
+const act=()=>STORES.map((s,j)=>j).filter(j=>S.on[j]);
+let history=[],tab=-1;
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const aed=n=>"AED "+n.toLocaleString("en-AE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const aed0=n=>"AED "+Math.round(n).toLocaleString("en-AE");
+// brand vs own label: named-brand products, and categories where own-label / value brands are common
+const BRAND=/Dettol|Harpic|Clorox|Mr Muscle|Ariel|Persil|Comfort|Fairy|Tide|Finish|Vanish|Flash|Indomie|Americana|Sadia|Lurpak|Anchor/;
+const isBrand=i=>BRAND.test(ITEMS[i][0]);
+const NO_OL=[4,9,11];// ready meals, meat, fruit & veg: no brand choice
+const olOK=i=>!NO_OL.includes(ITEMS[i][2]);
+// own-label price as a share of the branded price, by store (approximate)
+const OLM=[0.82,0.75,0.85,0.85,0.72,0.75,0.82,0.78,0.75,0.8,0.85,0.8,0.9,0.85,0.85];
+const price=(i,j)=>{const ol=S.ol&&olOK(i),k=(ol?"o":"")+i+"_"+j;if(S.price[k]!=null)return S.price[k];const b=BASE[i][j];return b==null?null:ol?Math.round(b*OLM[j]*4)/4:b};
+const has=(i,j)=>price(i,j)!=null;
+const cheapest=i=>act().filter(j=>has(i,j)).reduce((b,j)=>b<0||price(i,j)<price(i,b)?j:b,-1);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const push=()=>{history.push(JSON.stringify(S));if(history.length>30)history.shift();$("undo").disabled=false};
+const mode=()=>$("mode").value;
+const storeFor=i=>mode()==="cheapest"||!S.on[+mode()]||!has(i,+mode())?cheapest(i):+mode();
+
+const modeOpts=()=>{const v=mode();$("mode").innerHTML=`<option value="cheapest">its cheapest store (split shop)</option>`+act().map(j=>`<option value="${j}">${esc(STORES[j])} only</option>`).join("");$("mode").value=[...$("mode").options].some(o=>o.value===v)?v:"cheapest"};
+$("stores").innerHTML=STORES.map((s,j)=>`<label class="chip"><input type="checkbox" id="st${j}" data-st="${j}">${esc(s)}</label>`).join("");
+$("addSel").innerHTML=CATS.map((c,ci)=>`<optgroup label="${esc(c)}">`+ITEMS.map((it,i)=>it[2]===ci?`<option value="${i}">${esc(it[0])} · ${esc(it[1])}</option>`:"").join("")+"</optgroup>").join("");
+$("tabs").innerHTML=`<button data-t="-1">All</button>`+CATS.map((c,i)=>`<button data-t="${i}">${esc(c)}</button>`).join("");
+
+function render(){
+  save();
+  $("budget").value=S.budget;
+  $("olB").setAttribute("aria-pressed",!S.ol);$("olO").setAttribute("aria-pressed",!!S.ol);
+  $("olNote").textContent=S.ol?"Packaged and household items priced as each store's own label or value brand. Fresh food, meat and ready meals unchanged.":"Every store priced for the same branded product and pack size, a like-for-like comparison.";
+  modeOpts();STORES.forEach((s,j)=>$("st"+j).checked=S.on[j]);
+  const A=act();
+  const miss=STORES.map((s,j)=>S.list.filter(([i])=>!has(i,j)).length);
+  const totals=STORES.map((s,j)=>S.list.reduce((a,[i,q])=>a+(price(i,j)||0)*q,0));
+  const F=A.filter(j=>!miss[j]),P=A.filter(j=>miss[j]);
+  const lines=S.list.map(([i,q],k)=>{if(S.bm&&bprice(i)!=null)return{k,i,q,j:"B",cost:bprice(i)*q};const j=storeFor(i);return{k,i,q,j,cost:j<0?0:price(i,j)*q}});
+  const spent=lines.reduce((a,l)=>a+l.cost,0);
+  const max=Math.max(...F.map(j=>totals[j]),1),min=F.length?Math.min(...F.map(j=>totals[j])):0,bestJ=F.find(j=>totals[j]===min);
+  const splitTotal=S.list.reduce((a,[i,q])=>{const c=cheapest(i);return a+(c<0?0:price(i,c)*q)},0);
+  // headline
+  const left=S.budget-spent,pct=S.budget?spent/S.budget:0;
+  $("meter").className="meter"+(left<0?" over":"");$("meter").firstChild.style.width=Math.min(100,pct*100)+"%";
+  $("spentTxt").textContent=aed(spent)+" planned";$("pctTxt").textContent=Math.round(pct*100)+"% of budget";
+  $("fSpent").textContent=aed0(spent);
+  $("fLeftL").textContent=left<0?"Over budget by":"Left this month";$("fLeft").textContent=aed0(Math.abs(left));$("fLeft").style.color=left<0?"var(--brick)":"";
+  $("fSave").textContent=aed0(Math.max(0,max-spent));$("fItems").textContent=S.list.reduce((a,l)=>a+l[1],0);
+  // bars
+  $("barHead").textContent=S.list.length&&bestJ!=null?STORES[bestJ]+" is cheapest for your list":"Your list, priced at each store";
+  const order=F.slice().sort((a,b)=>totals[a]-totals[b]);
+  $("bars").innerHTML=order.map(j=>`<div class="bar${j===bestJ&&S.list.length?" best":""}"><span class="n">${esc(STORES[j])}</span><span class="t"><i style="width:${(totals[j]/max*100).toFixed(1)}%"></i></span><span class="v">${aed0(totals[j])}<small>${j===bestJ?"cheapest":"+"+aed0(totals[j]-min).slice(4)}</small></span></div>`).join("")+P.map(j=>`<div class="bar"><span class="n">${esc(STORES[j])}</span><span class="lbl">doesn't stock ${miss[j]} of your ${S.list.length} items</span><span></span></div>`).join("");
+  $("verdict").innerHTML=S.list.length&&bestJ!=null?`One trip to <b>${esc(STORES[bestJ])}</b> costs ${aed(min)}. Splitting items across stores costs ${aed(splitTotal)}, saving another ${aed(min-splitTotal)}.`:"Add items to compare stores.";
+  // list
+  $("list").innerHTML=lines.length?lines.map(l=>`<tr><td>${esc(ITEMS[l.i][0])} <span class="unit">${esc(ITEMS[l.i][1])}</span></td><td><input class="qty" type="number" min="1" value="${l.q}" data-q="${l.k}" aria-label="Quantity"></td><td>${l.j==="B"?"Local butcher":l.j<0?"Not stocked":esc(STORES[l.j])}</td><td class="p">${aed(l.cost)}</td><td><button class="x" data-del="${l.k}" aria-label="Remove">Remove</button></td></tr>`).join(""):`<tr><td colspan="5" class="empty">Your list is empty. Add a product above.</td></tr>`;
+  // categories
+  $("cats").innerHTML=CATS.map((c,ci)=>{const sp=lines.filter(l=>ITEMS[l.i][2]===ci).reduce((a,l)=>a+l.cost,0),b=S.cat[ci]||0,over=sp>b;return`<div class="cat"><span>${esc(c)}</span><span class="lbl" style="white-space:nowrap">${aed0(sp)} of <input type="number" min="0" step="10" value="${b}" data-c="${ci}" aria-label="${esc(c)} budget"></span><div class="meter${over?" over":""}"><i style="width:${b?Math.min(100,sp/b*100):sp?100:0}%"></i></div></div>`}).join("")+`<p class="note">Category budgets total ${aed0(S.cat.reduce((a,b)=>a+(+b||0),0))} against your ${aed0(S.budget)} monthly budget.</p>`;
+  // price table
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t===tab));
+  $("ph").innerHTML=`<tr><th>Product</th>${A.map(j=>`<th class="p">${esc(STORES[j])}</th>`).join("")}</tr>`;
+  $("pb").innerHTML=ITEMS.map((it,i)=>{if(tab>=0&&it[2]!==tab)return"";const ps=A.map(j=>price(i,j)),ok=ps.filter(x=>x!=null),lo=Math.min(...ok),hi=Math.max(...ok);return`<tr><td>${esc(it[0])} <span class="unit">${esc(it[1])}</span>${S.ol&&olOK(i)?`<span class="tag ol">own label</span>`:isBrand(i)?`<span class="tag">brand</span>`:""}</td>${ps.map((p,k)=>{const j=A[k];return`<td class="p${p===lo?" low":p===hi?" hi":""}"><input type="number" step="0.25" min="0" value="${p!=null?p.toFixed(2):""}" placeholder="—" data-p="${i}_${j}" aria-label="${esc(it[0])} at ${esc(STORES[j])}"></td>`}).join("")}</tr>`}).join("");
+  // meat vs butcher
+  $("bm").checked=!!S.bm;
+  const mi=ITEMS.map((it,i)=>i).filter(i=>ITEMS[i][2]===9);let bw=0,bn=0;
+  $("meat").innerHTML=mi.map(i=>{const SA=A.filter(j=>has(i,j)),ps=SA.map(j=>price(i,j)),lo=Math.min(...ps),lj=SA[ps.indexOf(lo)],avg=ps.reduce((a,b)=>a+b,0)/ps.length,b=bprice(i);let d="";
+    if(b!=null){bn++;const pc=(b/avg-1)*100;if(b<lo)bw++;d=`<span style="color:${pc<0?"var(--good)":"var(--brick)"};font-weight:700">${pc<0?"":"+"}${pc.toFixed(0)}%</span>`}else d=`<span class="lbl">not usually sold</span>`;
+    return`<tr><td>${esc(ITEMS[i][0])}</td><td>${esc(STORES[lj])} <b style="white-space:nowrap">${aed(lo)}</b></td><td class="p">${aed(avg)}</td><td class="p${b!=null&&b<lo?" low":""}"><input type="number" step="0.25" min="0" value="${b!=null?b.toFixed(2):""}" placeholder="—" data-b="${i}" aria-label="${esc(ITEMS[i][0])} at local butcher"></td><td class="p">${d}</td></tr>`}).join("");
+  $("meatHead").textContent=`Meat: the local butcher beats every supermarket on ${bw} of ${bn} cuts`;
+  // cheapest store by category: one of each catalogue item in the category
+  $("catbest").innerHTML=CATS.map((c,ci)=>{const idx=ITEMS.map((it,i)=>i).filter(i=>ITEMS[i][2]===ci);const full=A.filter(j=>idx.every(i=>has(i,j))),part=A.filter(j=>!full.includes(j));const t=full.map(j=>({j,v:idx.reduce((a,i)=>a+price(i,j),0)})).sort((a,b)=>a.v-b.v);const lo=t[0],hi=t[t.length-1];if(!lo)return"";
+    return`<div class="cb"><h3>${esc(c)}</h3><p class="w"><b>${esc(STORES[lo.j])}</b> ${aed0(lo.v)} <span class="lbl">· ${idx.length} items · saves ${aed0(hi.v-lo.v)} vs ${esc(STORES[hi.j])}</span></p>${t.map((x,k)=>`<div class="mini${k?"":" best"}"><span>${esc(STORES[x.j])}</span><span class="t"><i style="width:${(x.v/hi.v*100).toFixed(1)}%"></i></span><span class="v">${k?"+"+((x.v/lo.v-1)*100).toFixed(0)+"%":aed0(x.v).slice(4)}</span></div>`).join("")}${part.length?`<p class="note" style="margin-top:6px">Not stocked: ${part.map(j=>esc(STORES[j])).join(", ")}</p>`:""}</div>`}).join("");
+}
+
+$("budget").addEventListener("change",e=>{push();S.budget=Math.max(0,+e.target.value||0);render()});
+$("mode").addEventListener("change",render);
+$("addBtn").addEventListener("click",()=>{const i=+$("addSel").value;push();const f=S.list.find(l=>l[0]===i);f?f[1]++:S.list.push([i,1]);render()});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){tab=+b.dataset.t;render()}});
+document.addEventListener("change",e=>{const d=e.target.dataset;
+  if(e.target.id==="bm"){push();S.bm=e.target.checked;render();return}
+  if(d.b!=null){push();const v=+e.target.value;if(v>0)S.bp[d.b]=v;else delete S.bp[d.b];render();return}
+  if(d.st!=null){const j=+d.st;if(!e.target.checked&&act().length<=1){e.target.checked=true;return}push();S.on[j]=e.target.checked;render();return}
+  if(d.q!=null){push();S.list[+d.q][1]=Math.max(1,Math.round(+e.target.value)||1);render()}
+  else if(d.c!=null){push();S.cat[+d.c]=Math.max(0,+e.target.value||0);render()}
+  else if(d.p!=null){push();const v=+e.target.value;if(v>0)S.price[d.p]=v;else delete S.price[d.p];render()}});
+document.addEventListener("click",e=>{const d=e.target.dataset;if(d.del!=null){push();S.list.splice(+d.del,1);render()}});
+$("olB").addEventListener("click",()=>{if(S.ol){push();S.ol=false;render()}});
+$("olO").addEventListener("click",()=>{if(!S.ol){push();S.ol=true;render()}});
+$("undo").addEventListener("click",()=>{if(history.length){S=JSON.parse(history.pop());$("undo").disabled=!history.length;render()}});
+$("family").addEventListener("click",()=>{push();S.list=FAMILY.list.map(x=>x.slice());S.budget=FAMILY.budget;S.cat=FAMILY.cat.slice();$("mode").value="cheapest";render();$("list").scrollIntoView({behavior:"smooth",block:"start"})});
+let armed=false;$("reset").addEventListener("click",e=>{if(!armed){armed=true;e.target.textContent="Tap again to reset";setTimeout(()=>{armed=false;e.target.textContent="Reset to sample"},3000);return}push();S=JSON.parse(JSON.stringify(SAMPLE));S.on=STORES.map(()=>true);armed=false;e.target.textContent="Reset to sample";render()});
+render();
+}
+</script>
+
+<div id="installBar" hidden><span>Install Grocery Budget on this device for quick, offline access.</span><span><button id="installBtn">Install</button> <button class="x" id="installNo" aria-label="Dismiss">Not now</button></span></div>
+<script>
+{
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+  let deferred = null;
+  const bar = document.getElementById('installBar');
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferred = e;
+    let off = false; try { off = localStorage.getItem('installDismissed') === '1'; } catch (_) {}
+    if (!off) { bar.hidden = false; document.body.classList.add('has-install'); }
+  });
+  document.getElementById('installBtn').addEventListener('click', async () => {
+    bar.hidden = true; document.body.classList.remove('has-install'); if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (_) {} deferred = null;
+  });
+  document.getElementById('installNo').addEventListener('click', () => {
+    bar.hidden = true; document.body.classList.remove('has-install'); try { localStorage.setItem('installDismissed', '1'); } catch (_) {}
+  });
+  window.addEventListener('appinstalled', () => { bar.hidden = true; document.body.classList.remove('has-install'); });
+}
+</script>
+</body>
+</html>
